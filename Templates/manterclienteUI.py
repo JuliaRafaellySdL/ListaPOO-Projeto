@@ -16,13 +16,17 @@ class ManterClienteUI:
                 nome=st.text_input("Nome")
                 email=st.text_input("E-mail")
                 fone=st.text_input("Telefone")
+                senha=st.text_input("Senha", type="password")
                 enviar=st.form_submit_button("Cadastrar")
             if enviar:
-                if not nome.strip() or not email.strip():
+                if not nome.strip() or not email.strip() or not senha:
                     st.error("Informe nome e email")
                 else:
-                    Service.cliente_inserir(nome.strip(), email.strip(), fone.strip())
-                    st.success("Cliente cadastrado com sucesso")
+                    try:
+                        Service.cliente_inserir(nome.strip(), email.strip(), fone.strip(), senha)
+                        st.success("Cliente cadastrado com sucesso")
+                    except ValueError as erro:
+                        st.error(str(erro))
 
         with op_listar:
             ManterClienteUI._listar()
@@ -37,10 +41,14 @@ class ManterClienteUI:
                     nome = st.text_input("Nome", value=cliente.nome)
                     email = st.text_input("E-mail", value=cliente.email)
                     fone = st.text_input("Telefone", value=cliente.fone)
+                    senha = st.text_input("Nova senha", value=cliente.get_senha(), type="password")
                     enviar = st.form_submit_button("Salvar alterações")
                 if enviar:
-                    Service.cliente_atualizar(cliente.id, nome.strip(), email.strip(), fone.strip())
-                    st.success("Cliente atualizado.")
+                    try:
+                        Service.cliente_atualizar(cliente.id, nome.strip(), email.strip(), fone.strip(), senha)
+                        st.success("Cliente atualizado.")
+                    except ValueError as erro:
+                        st.error(str(erro))
             else:
                 st.info("Nenhum cliente cadastrado.")
 
@@ -60,6 +68,10 @@ class ManterClienteUI:
     def _listar():
         clientes = Service.cliente_listar()
         if clientes:
-            st.dataframe(pd.DataFrame([vars(c) for c in clientes]), hide_index=True, use_container_width=True)
+            linhas=[
+                {"id":c.id, "nome": c.nome, "email": c.email, "fone": c.fone}
+                for c in clientes
+            ]
+            st.dataframe(pd.DataFrame(linhas), hide_index=True, use_container_width=True)
         else:
             st.info("Nenhum cliente cadastrado.")
