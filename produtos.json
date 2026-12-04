@@ -1,0 +1,9 @@
+[
+  {
+    "id": 1,
+    "descricao": "Pizza",
+    "preco": 3.75,
+    "estoque": 2,
+    "idCategoria": 1
+  }
+]
