@@ -8,15 +8,34 @@ from models.produto import Produto
 from models.produtodao import ProdutoDAO
 from models.vendadao import VendaDAO
 from models.venda import Venda
-
+from models.vendaitem import VendaItem
 
 class Service:
+
+    _carrinhos_ativos = {}
+
+    @staticmethod
+    def carrinho_atualizar(id_cliente, carrinho):
+        id_cliente = int(id_cliente)
+        if carrinho:
+            Service._carrinhos_ativos[id_cliente] = dict(carrinho)
+        else:
+            Service._carrinhos_ativos.pop(id_cliente, None)
+
+    @staticmethod
+    def _produto_em_carrinho(id_produto, carrinho=None):
+        if carrinho and str(id_produto) in carrinho:
+            return True
+        return any(str(id_produto) in itens
+                   for itens in Service._carrinhos_ativos.values())
+
+
     @staticmethod
     def cliente_inserir(nome, email, fone, senha):
         email=email.strip().lower()
         if not nome.strip() or not email or not senha:
             raise ValueError("Preencha todos os campos")
-        if any(c.email.lower() == email for c in ClienteDAO().listar()):
+        if any(c.get_email().lower() == email for c in ClienteDAO().listar()):
             raise ValueError("Email já utilizado")
         return ClienteDAO().inserir(Cliente(0, nome, email, fone, senha))
 
@@ -32,19 +51,19 @@ class Service:
     @staticmethod
     def cliente_autenticar(email, senha):
         email=email.strip().lower()
-        cliente=next((c for c in ClienteDAO().listar() if c.email.lower() == email), None)
+        cliente=next((c for c in ClienteDAO().listar() if c.get_email().lower() == email), None)
         if cliente and senha and cliente.get_senha()==senha:
-            return {"id": cliente.id, "nome": cliente.nome, "email": cliente.email}
+            return {"id": cliente.get_id(), "nome": cliente.get_nome(), "email": cliente.get_email()}
         return None
 
     @staticmethod
     def cliente_criar_admin():
         admin = next((c for c in Service.cliente_listar()
-                      if c.email.strip().lower() == "admin"), None)
+                      if c.get_email().strip().lower() == "admin"), None)
         if admin is None:
             return Service.cliente_inserir("admin", "admin", "fone", "1234")
         if not admin.get_senha():
-            Service.cliente_atualizar(admin.id, "admin", "admin", "fone", "1234")
+            Service.cliente_atualizar(admin.get_id(), "admin", "admin", "fone", "1234")
         return admin
 
     @staticmethod
@@ -64,22 +83,30 @@ class Service:
         if not nome.strip() or not email.strip() or not senha:
             raise ValueError("Preencha nome, e-mail e senha.")
         email = email.strip().lower()
-        if atual.email.strip().lower() == "admin" and email != "admin":
+        if atual.get_email().strip().lower() == "admin" and email != "admin":
             raise ValueError("O e-mail da conta administrativa não pode ser alterado.")
-        if email == "admin" and atual.email.strip().lower() != "admin":
+        if email == "admin" and atual.get_email().strip().lower() != "admin":
             raise ValueError("O e-mail admin é reservado para a conta administrativa.")
-        duplicado = any(c.id != id and c.email.lower() == email for c in dao.listar())
+        duplicado = any(c.get_id() != id and c.get_email().lower() == email for c in dao.listar())
         if duplicado:
             raise ValueError("Já existe outro cliente com este e-mail.")
         return dao.atualizar(Cliente(id, nome.strip(), email, fone.strip(), senha))
 
     @staticmethod
-    def cliente_excluir(id):
+    def cliente_excluir(id, carrinho=None):
+        if Service.venda_listar_cliente(id):
+            raise ValueError("Não é possível excluir um cliente com vendas cadastradas.")
+        if carrinho or Service._carrinhos_ativos.get(int(id)):
+            raise ValueError("Não é possível excluir um cliente com produtos no carrinho.")
         return ClienteDAO().excluir(id)
 
     @staticmethod
     def categoria_inserir(descricao):
-        return CategoriaDAO().inserir(Categoria(0, descricao))
+        categoria = Categoria(0, descricao)
+        chave = categoria.get_descricao().casefold()
+        if any(c.get_descricao().casefold() == chave for c in CategoriaDAO().listar()):
+            raise ValueError("Já existe uma categoria com essa descrição.")
+        return CategoriaDAO().inserir(categoria)
 
     @staticmethod
     def categoria_listar():
@@ -91,15 +118,29 @@ class Service:
 
     @staticmethod
     def categoria_atualizar(id, descricao):
-        return CategoriaDAO().atualizar(Categoria(id, descricao))
+        dao = CategoriaDAO()
+        atual = dao.listar_id(id)
+        if atual is None:
+            return False
+        nova_categoria = Categoria(id, descricao)
+        chave = nova_categoria.get_descricao().casefold()
+        if any(c.get_id() != id and c.get_descricao().casefold() == chave for c in dao.listar()):
+            raise ValueError("Já existe uma categoria com essa descrição.")
+        return dao.atualizar(nova_categoria)
 
     @staticmethod
     def categoria_excluir(id):
+        if any(p.get_id_categoria() == id for p in ProdutoDAO().listar()):
+            raise ValueError("Não é possível excluir uma categoria que possui produtos cadastrados.")
         return CategoriaDAO().excluir(id)
 
     @staticmethod
     def produto_inserir(descricao, preco, estoque, idCategoria):
-        return ProdutoDAO().inserir(Produto(0, descricao, preco, estoque, idCategoria))
+        produto = Produto(0, descricao, preco, estoque, idCategoria)
+        chave = produto.get_descricao().casefold()
+        if any(p.get_descricao().casefold() == chave for p in ProdutoDAO().listar()):
+            raise ValueError("Já existe um produto com essa descrição.")
+        return ProdutoDAO().inserir(produto)
 
     @staticmethod
     def produto_listar():
@@ -111,27 +152,48 @@ class Service:
 
     @staticmethod
     def produto_atualizar(id, descricao, preco, estoque, idCategoria):
-        return ProdutoDAO().atualizar(Produto(id, descricao, preco, estoque, idCategoria))
+        dao = ProdutoDAO()
+        atual = dao.listar_id(id)
+        if atual is None:
+            return False
+        novo_produto = Produto(id, descricao, preco, estoque, idCategoria)
+        chave = novo_produto.get_descricao().casefold()
+        if any(p.get_id() != id and p.get_descricao().casefold() == chave for p in dao.listar()):
+            raise ValueError("Já existe um produto com essa descrição.")
+        return dao.atualizar(novo_produto)
 
     @staticmethod
-    def produto_excluir(id):
+    def produto_excluir(id, carrinho=None):
+        if Service._produto_em_carrinho(id, carrinho):
+            raise ValueError("Não é possível excluir um produto que está no carrinho.")
+        for venda in Service.venda_listar():
+            if any(item.get_id_produto() == id for item in venda.get_itens()):
+                raise ValueError("Não é possível excluir um produto que já foi vendido.")
         return ProdutoDAO().excluir(id)
 
     @staticmethod
     def produto_reajustar(percentual):
+        try:
+            percentual = float(percentual)
+        except (TypeError, ValueError) as erro:
+            raise ValueError("O percentual de reajuste deve ser numérico.") from erro
+        if percentual == 0:
+            raise ValueError("O percentual de reajuste não pode ser zero.")
+        if percentual <= -100:
+            raise ValueError("O percentual de reajuste precisa ser maior que -100%.")
         dao = ProdutoDAO()
         for produto in dao.listar():
-            produto.preco *= 1 + percentual / 100
+            produto.set_preco(produto.get_preco() * (1 + percentual / 100))
             dao.atualizar(produto)
 
 
     @staticmethod
     def venda_listar():
-        return sorted(VendaDAO().listar(), key=lambda venda: venda.id, reverse=True)
+        return sorted(VendaDAO().listar(), key=lambda venda: venda.get_id(), reverse=True)
 
     @staticmethod
     def venda_listar_cliente(id_cliente):
-        return [v for v in Service.venda_listar() if v.idCliente == int(id_cliente)]
+        return [v for v in Service.venda_listar() if v.get_id_cliente() == int(id_cliente)]
 
     @staticmethod
     def comprar_carrinho(id_cliente, carrinho):
@@ -139,21 +201,20 @@ class Service:
             raise ValueError("O carrinho está vazio.")
 
         produto_dao = ProdutoDAO()
-        produtos = {p.id: p for p in produto_dao.listar()}
+        produtos = {p.get_id(): p for p in produto_dao.listar()}
         itens = []
         for id_produto, quantidade in carrinho.items():
             produto = produtos.get(int(id_produto))
             quantidade = int(quantidade)
             if produto is None:
                 raise ValueError("Um produto do carrinho não está mais disponível.")
-            if quantidade < 1 or produto.estoque < quantidade:
-                raise ValueError(f"Estoque insuficiente para {produto.descricao}.")
-            itens.append({"id_produto": produto.id, "descricao": produto.descricao,
-                          "quantidade": quantidade, "preco_unitario": produto.preco})
+            if quantidade < 1 or produto.get_estoque() < quantidade:
+                raise ValueError(f"Estoque insuficiente para {produto.get_descricao()}.")
+            itens.append(VendaItem(produto.get_id(), produto.get_descricao(), quantidade, produto.get_preco()))
 
         venda = Venda(0, id_cliente, itens, datetime.now().astimezone().isoformat(timespec="seconds"))
         for item in itens:
-            produto = produtos[item["id_produto"]]
-            produto.estoque -= item["quantidade"]
+            produto = produtos[item.get_id_produto()]
+            produto.set_estoque(produto.get_estoque() - item.get_quantidade())
             produto_dao.atualizar(produto)
         return VendaDAO().inserir(venda)

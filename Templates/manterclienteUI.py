@@ -34,18 +34,18 @@ class ManterClienteUI:
         with op_atualizar:
             clientes = Service.cliente_listar()
             if clientes:
-                opcoes = {f"{c.id} - {c.nome}": c for c in clientes}
+                opcoes = {f"{c.get_id()} - {c.get_nome()}": c for c in clientes}
                 chave = st.selectbox("Cliente", opcoes, key="cliente_atualizar_id")
                 cliente = opcoes[chave]
                 with st.form("cliente_atualizar"):
-                    nome = st.text_input("Nome", value=cliente.nome)
-                    email = st.text_input("E-mail", value=cliente.email)
-                    fone = st.text_input("Telefone", value=cliente.fone)
+                    nome = st.text_input("Nome", value=cliente.get_nome())
+                    email = st.text_input("E-mail", value=cliente.get_email())
+                    fone = st.text_input("Telefone", value=cliente.get_fone())
                     senha = st.text_input("Nova senha", value=cliente.get_senha(), type="password")
                     enviar = st.form_submit_button("Salvar alterações")
                 if enviar:
                     try:
-                        Service.cliente_atualizar(cliente.id, nome.strip(), email.strip(), fone.strip(), senha)
+                        Service.cliente_atualizar(cliente.get_id(), nome.strip(), email.strip(), fone.strip(), senha)
                         st.success("Cliente atualizado.")
                     except ValueError as erro:
                         st.error(str(erro))
@@ -55,12 +55,15 @@ class ManterClienteUI:
         with op_excluir:
             clientes = Service.cliente_listar()
             if clientes:
-                opcoes = {f"{c.id} - {c.nome}": c for c in clientes}
+                opcoes = {f"{c.get_id()} - {c.get_nome()}": c for c in clientes}
                 chave = st.selectbox("Cliente", opcoes, key="cliente_excluir_id")
                 cliente = opcoes[chave]
                 if st.button("Excluir cliente", type="primary"):
-                    Service.cliente_excluir(cliente.id)
-                    st.success("Cliente excluído.")
+                    try:
+                        Service.cliente_excluir(cliente.get_id())
+                        st.success("Cliente excluído.")
+                    except ValueError as erro:
+                        st.error(str(erro))
             else:
                 st.info("Nenhum cliente cadastrado.")
 
@@ -69,7 +72,7 @@ class ManterClienteUI:
         clientes = Service.cliente_listar()
         if clientes:
             linhas=[
-                {"id":c.id, "nome": c.nome, "email": c.email, "fone": c.fone}
+                {"id":c.get_id(), "nome": c.get_nome(), "email": c.get_email(), "fone": c.get_fone()}
                 for c in clientes
             ]
             st.dataframe(pd.DataFrame(linhas), hide_index=True, use_container_width=True)

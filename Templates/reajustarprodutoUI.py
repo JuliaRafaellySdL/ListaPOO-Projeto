@@ -17,5 +17,8 @@ class ReajustarProdutoUI:
             elif not Service.produto_listar():
                 st.info("Não há produtos cadastrados para reajustar")
             else:
-                Service.produto_reajustar(percentual)
-                st.success(f"Preços reajustados em {percentual:.2f}%")
+                try:
+                    Service.produto_reajustar(percentual)
+                    st.success(f"Preços reajustados em {percentual:.2f}%")
+                except ValueError as erro:
+                    st.error(str(erro))

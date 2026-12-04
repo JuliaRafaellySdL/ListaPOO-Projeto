@@ -8,31 +8,31 @@ class ListarProdutosUI:
     def main():
         st.header("Produtos:")
         produtos=Service.produto_listar()
-        categorias={c.id: c.descricao for c in Service.categoria_listar()}
+        categorias={c.get_id(): c.get_descricao() for c in Service.categoria_listar()}
         if not produtos:
             st.info("Sem produtos cadastrados")
             return
 
         st.dataframe(pd.DataFrame([
-            {"Produto": p.descricao, "Preço: ":p.preco, "Estoque":p.estoque, "Categoria":categorias.get(p.idCategoria, "-")}
+            {"Produto": p.get_descricao(), "Preço: ":p.get_preco(), "Estoque":p.get_estoque(), "Categoria":categorias.get(p.get_id_categoria(), "-")}
             for p in produtos
         ]), hide_index=True, use_container_width=True)
 
-        disponiveis=[p for p in produtos if p.estoque>0]
+        disponiveis=[p for p in produtos if p.get_estoque()>0]
         if not disponiveis:
             st.warning("Produtos sem estoque")
             return
 
-        opcoes = {f"{p.descricao} — R$ {p.preco:.2f} (estoque: {p.estoque})": p for p in disponiveis}
+        opcoes = {f"{p.get_descricao()} — R$ {p.get_preco():.2f} (estoque: {p.get_estoque()})": p for p in disponiveis}
         with st.form("adicionar_ao_carrinho"):
             produto = opcoes[st.selectbox("Produto", opcoes)]
-            quantidade = st.number_input("Quantidade", min_value=1, max_value=produto.estoque, value=1, step=1)
+            quantidade = st.number_input("Quantidade", min_value=1, max_value=produto.get_estoque(), value=1, step=1)
             adicionar = st.form_submit_button("Adicionar ao carrinho")
         if adicionar:
             carrinho = st.session_state.setdefault("carrinho", {})
-            id_produto = str(produto.id)
+            id_produto = str(produto.get_id())
             quantidade_total = int(carrinho.get(id_produto, 0)) + int(quantidade)
-            if quantidade_total > produto.estoque:
+            if quantidade_total > produto.get_estoque():
                 st.error("A quantidade no carrinho ultrapassa o estoque disponível.")
             else:
                 carrinho[id_produto] = quantidade_total

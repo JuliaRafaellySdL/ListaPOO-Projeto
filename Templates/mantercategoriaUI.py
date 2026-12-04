@@ -19,8 +19,11 @@ class ManterCategoriaUI:
                 if not descricao.strip():
                     st.error("Informe a descrição")
                 else:
-                    Service.categoria_inserir(descricao.strip())
-                    st.success("Categoria cadastrada")
+                    try:
+                        Service.categoria_inserir(descricao.strip())
+                        st.success("Categoria cadastrada")
+                    except ValueError as erro:
+                        st.error(str(erro))
 
         with op_listar:
             ManterCategoriaUI._listar()
@@ -28,25 +31,31 @@ class ManterCategoriaUI:
         with op_atualizar:
             categorias=Service.categoria_listar()
             if categorias:
-                opcoes={f"{c.id} - {c.descricao}": c for c in categorias}
+                opcoes={f"{c.get_id()} - {c.get_descricao()}": c for c in categorias}
                 categoria=opcoes[st.selectbox("Categoria", opcoes, key="categoria_atualizar_id")]
                 with st.form("categoria_atualizar"):
-                    descricao=st.text_input("Descrição", value=categoria.descricao)
+                    descricao=st.text_input("Descrição", value=categoria.get_descricao())
                     enviar=st.form_submit_button("Salvar alterações")
                 if enviar:
-                    Service.categoria_atualizar(categoria.id, descricao.strip())
-                    st.success("Categoria atualizada")
+                    try:
+                        Service.categoria_atualizar(categoria.get_id(), descricao.strip())
+                        st.success("Categoria atualizada")
+                    except ValueError as erro:
+                        st.error(str(erro))
             else:
                 st.info("Nenhuma categoria cadastrada")
 
         with op_excluir:
             categorias = Service.categoria_listar()
             if categorias:
-                opcoes = {f"{c.id} - {c.descricao}": c for c in categorias}
+                opcoes = {f"{c.get_id()} - {c.get_descricao()}": c for c in categorias}
                 categoria = opcoes[st.selectbox("Categoria", opcoes, key="categoria_excluir_id")]
                 if st.button("Excluir categoria", type="primary"):
-                    Service.categoria_excluir(categoria.id)
-                    st.success("Categoria excluída")
+                    try:
+                        Service.categoria_excluir(categoria.get_id())
+                        st.success("Categoria excluída")
+                    except ValueError as erro:
+                        st.error(str(erro))
             else:
                 st.info("Nenhuma categoria cadastrada")
 
@@ -54,6 +63,7 @@ class ManterCategoriaUI:
     def _listar():
         categorias=Service.categoria_listar()
         if categorias:
-            st.dataframe(pd.DataFrame([vars(c) for c in categorias]), hide_index=True, use_container_width=True)
+            linhas = [{"id": c.get_id(), "descrição": c.get_descricao()} for c in categorias]
+            st.dataframe(pd.DataFrame(linhas), hide_index=True, use_container_width=True)
         else:
             st.info("Nenhuma categoria cadastrada")
