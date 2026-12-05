@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "id": 1,
+    "nome": "admin",
+    "email": "admin",
+    "fone": "fone",
+    "senha": "1234"
+  },
+  {
+    "id": 2,
+    "nome": "Julia Rafaelly Siqueira de Lima",
+    "email": "julia.rafaelly@escolar.ifrn.edu.br",
+    "fone": "1234",
+    "senha": "1234"
+  }
+]
