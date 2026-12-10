@@ -1,4 +1,3 @@
-import pandas as pd
 import streamlit as st
 
 from service import Service
@@ -71,10 +70,15 @@ class ManterClienteUI:
     def _listar():
         clientes = Service.cliente_listar()
         if clientes:
-            linhas=[
-                {"id":c.get_id(), "nome": c.get_nome(), "email": c.get_email(), "fone": c.get_fone()}
-                for c in clientes
-            ]
-            st.dataframe(pd.DataFrame(linhas), hide_index=True, use_container_width=True)
+            for cliente in clientes:
+                foto, dados = st.columns([1, 4])
+                with foto:
+                    if cliente.get_imagem():
+                        st.image(cliente.get_imagem(), width=90)
+                    else:
+                        st.caption("Sem foto")
+                with dados:
+                    st.write(f"**{cliente.get_nome()}** · {cliente.get_perfil().capitalize()}")
+                    st.write(f"ID: {cliente.get_id()} · E-mail: {cliente.get_email()} · Telefone: {cliente.get_fone()}")
         else:
             st.info("Nenhum cliente cadastrado.")

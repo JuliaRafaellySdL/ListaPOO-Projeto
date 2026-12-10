@@ -3,12 +3,29 @@ from datetime import datetime
 from models.vendaitem import VendaItem
 
 class Venda:
-    def __init__(self, id, idCliente, itens, data):
+    def __init__(self, id, idCliente, itens, data, id_entregador=None, situacao="pedido realizado"):
         #id, quem comprou, o que comprou, quando
         self.set_id(id)
         self.set_id_cliente(idCliente)
         self.set_itens(itens)
         self.set_data(data)
+        self.set_id_entregador(id_entregador)
+        self.set_situacao(situacao)
+
+    def get_id_entregador(self):
+        return self.__id_entregador
+
+    def set_id_entregador(self, valor):
+        self.__id_entregador = None if valor in (None, "") else int(valor)
+
+    def get_situacao(self):
+        return self.__situacao
+
+    def set_situacao(self, valor):
+        valor = str(valor).strip().lower()
+        if valor not in ("pedido realizado", "pedido enviado", "pedido entregue"):
+            raise ValueError("Situação de entrega inválida.")
+        self.__situacao = valor
 
 
     def get_id(self):
@@ -52,8 +69,10 @@ class Venda:
     def to_json(self):
         return {"id": self.get_id(), "idCliente": self.get_id_cliente(),
                 "itens": [item.to_json() for item in self.get_itens()],
-                "data": self.get_data(), "total": self.get_total()}
+                "data": self.get_data(), "total": self.get_total(),
+                "idEntregador": self.get_id_entregador(), "situacao": self.get_situacao()}
 
     @staticmethod
     def from_json(dados):
-        return Venda(dados["id"], dados["idCliente"], dados["itens"], dados["data"])
+        return Venda(dados["id"], dados["idCliente"], dados["itens"], dados["data"],
+                     dados.get("idEntregador"), dados.get("situacao", "pedido realizado"))

@@ -9,6 +9,7 @@ from Templates.manterprodutoUI import ManterProdutoUI
 from Templates.perfilcliente import PerfilClienteUI
 from Templates.reajustarprodutoUI import ReajustarProdutoUI
 from Templates.vendasUI import VendasUI
+from Templates.entregasUI import EntregasUI
 from service import Service
 
 class IndexUI:
@@ -24,7 +25,7 @@ class IndexUI:
 
         usuario=st.session_state.usuario
         st.sidebar.write(f"Olá {usuario['nome']}")
-        st.sidebar.caption("Perfil: Administrador" if usuario["perfil"] == "admin" else "Perfil: Cliente")
+        st.sidebar.caption(f"Perfil: {usuario['perfil'].capitalize()}")
 
         if st.sidebar.button("Sair"):
             st.session_state.pop("usuario", None)
@@ -35,6 +36,7 @@ class IndexUI:
             paginas={
                 "Início":None,
                 "Manter Clientes":ManterClienteUI.main,
+                "Manter Entregadores":EntregasUI.manter_entregadores,
                 "Manter Categorias":ManterCategoriaUI.main,
                 "Manter Produtos":ManterProdutoUI.main,
                 "Reajustar preços":ReajustarProdutoUI.main,
@@ -48,6 +50,9 @@ class IndexUI:
                 "Minhas compras": lambda: VendasUI.main(idCliente=usuario["id"]),
                 "Meu perfil": PerfilClienteUI.main,
             }
+            if usuario["perfil"] == "entregador":
+                paginas = {"Início": None, "Minhas entregas": EntregasUI.minhas_entregas,
+                           "Meu perfil": PerfilClienteUI.main}
         pagina=st.sidebar.selectbox("Menu:", paginas.keys())
         if paginas[pagina] is None:
             st.info("Selecione um menu para começar")

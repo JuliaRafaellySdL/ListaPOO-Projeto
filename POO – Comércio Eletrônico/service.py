@@ -1,4 +1,5 @@
 from datetime import datetime
+from pathlib import Path
 
 from models.categoria import Categoria
 from models.categoriadao import CategoriaDAO
@@ -31,29 +32,32 @@ class Service:
 
 
     @staticmethod
-    def cliente_inserir(nome, email, fone, senha):
+    def cliente_inserir(nome, email, fone, senha, perfil="cliente"):
         email=email.strip().lower()
         if not nome.strip() or not email or not senha:
             raise ValueError("Preencha todos os campos")
         if any(c.get_email().lower() == email for c in ClienteDAO().listar()):
             raise ValueError("Email já utilizado")
-        return ClienteDAO().inserir(Cliente(0, nome, email, fone, senha))
+        return ClienteDAO().inserir(Cliente(0, nome, email, fone, senha, perfil))
 
     @staticmethod
-    def cliente_cadastrar(nome, email, fone, senha):
+    def cliente_cadastrar(nome, email, fone, senha, perfil="cliente"):
         email = email.strip().lower()
         if not nome.strip() or not email or not senha:
             raise ValueError("Preecha todos os campos")
         if email=="admin":
             raise ValueError("E-mail reservado")
-        return Service.cliente_inserir(nome,email,fone,senha)
+        if perfil not in ("cliente", "entregador"):
+            raise ValueError("Tipo de conta inválido")
+        return Service.cliente_inserir(nome,email,fone,senha,perfil)
 
     @staticmethod
     def cliente_autenticar(email, senha):
         email=email.strip().lower()
         cliente=next((c for c in ClienteDAO().listar() if c.get_email().lower() == email), None)
         if cliente and senha and cliente.get_senha()==senha:
-            return {"id": cliente.get_id(), "nome": cliente.get_nome(), "email": cliente.get_email()}
+            return {"id": cliente.get_id(), "nome": cliente.get_nome(), "email": cliente.get_email(),
+                    "perfil": cliente.get_perfil()}
         return None
 
     @staticmethod
@@ -75,7 +79,7 @@ class Service:
         return ClienteDAO().listar_id(id)
 
     @staticmethod
-    def cliente_atualizar(id, nome, email, fone, senha):
+    def cliente_atualizar(id, nome, email, fone, senha, perfil=None, imagem=None):
         dao = ClienteDAO()
         atual = dao.listar_id(id)
         if atual is None:
@@ -90,10 +94,27 @@ class Service:
         duplicado = any(c.get_id() != id and c.get_email().lower() == email for c in dao.listar())
         if duplicado:
             raise ValueError("Já existe outro cliente com este e-mail.")
-        return dao.atualizar(Cliente(id, nome.strip(), email, fone.strip(), senha))
+        return dao.atualizar(Cliente(id, nome.strip(), email, fone.strip(), senha,
+                                     perfil or atual.get_perfil(),
+                                     atual.get_imagem() if imagem is None else imagem))
+
+    @staticmethod
+    def cliente_salvar_imagem(arquivo):
+        if arquivo is None:
+            return ""
+        extensao = Path(arquivo.name).suffix.lower()
+        if extensao not in (".png", ".jpg", ".jpeg", ".webp"):
+            raise ValueError("Use uma imagem PNG, JPG ou WEBP.")
+        pasta = Path(__file__).resolve().parent / "imagens"
+        pasta.mkdir(exist_ok=True)
+        nome = f"perfil_{datetime.now().strftime('%Y%m%d%H%M%S%f')}{extensao}"
+        (pasta / nome).write_bytes(arquivo.getbuffer())
+        return str(Path("imagens") / nome)
 
     @staticmethod
     def cliente_excluir(id, carrinho=None):
+        if any(v.get_id_entregador() == int(id) for v in Service.venda_listar()):
+            raise ValueError("Não é possível excluir um entregador com pedidos atribuídos.")
         if Service.venda_listar_cliente(id):
             raise ValueError("Não é possível excluir um cliente com vendas cadastradas.")
         if carrinho or Service._carrinhos_ativos.get(int(id)):
@@ -135,8 +156,8 @@ class Service:
         return CategoriaDAO().excluir(id)
 
     @staticmethod
-    def produto_inserir(descricao, preco, estoque, idCategoria):
-        produto = Produto(0, descricao, preco, estoque, idCategoria)
+    def produto_inserir(descricao, preco, estoque, idCategoria, imagem=""):
+        produto = Produto(0, descricao, preco, estoque, idCategoria, imagem)
         chave = produto.get_descricao().casefold()
         if any(p.get_descricao().casefold() == chave for p in ProdutoDAO().listar()):
             raise ValueError("Já existe um produto com essa descrição.")
@@ -151,12 +172,13 @@ class Service:
         return ProdutoDAO().listar_id(id)
 
     @staticmethod
-    def produto_atualizar(id, descricao, preco, estoque, idCategoria):
+    def produto_atualizar(id, descricao, preco, estoque, idCategoria, imagem=None):
         dao = ProdutoDAO()
         atual = dao.listar_id(id)
         if atual is None:
             return False
-        novo_produto = Produto(id, descricao, preco, estoque, idCategoria)
+        novo_produto = Produto(id, descricao, preco, estoque, idCategoria,
+                               atual.get_imagem() if imagem is None else imagem)
         chave = novo_produto.get_descricao().casefold()
         if any(p.get_id() != id and p.get_descricao().casefold() == chave for p in dao.listar()):
             raise ValueError("Já existe um produto com essa descrição.")
@@ -186,6 +208,19 @@ class Service:
             produto.set_preco(produto.get_preco() * (1 + percentual / 100))
             dao.atualizar(produto)
 
+    @staticmethod
+    def produto_salvar_imagem(arquivo):
+        if arquivo is None:
+            return ""
+        extensao = Path(arquivo.name).suffix.lower()
+        if extensao not in (".png", ".jpg", ".jpeg", ".webp"):
+            raise ValueError("Use uma imagem PNG, JPG ou WEBP.")
+        pasta = Path(__file__).resolve().parent / "imagens"
+        pasta.mkdir(exist_ok=True)
+        nome = f"produto_{datetime.now().strftime('%Y%m%d%H%M%S%f')}{extensao}"
+        (pasta / nome).write_bytes(arquivo.getbuffer())
+        return str(Path("imagens") / nome)
+
 
     @staticmethod
     def venda_listar():
@@ -194,6 +229,33 @@ class Service:
     @staticmethod
     def venda_listar_cliente(id_cliente):
         return [v for v in Service.venda_listar() if v.get_id_cliente() == int(id_cliente)]
+
+    @staticmethod
+    def venda_distribuir(id_venda, id_entregador):
+        venda = VendaDAO().listar_id(int(id_venda))
+        entregador = ClienteDAO().listar_id(int(id_entregador))
+        if venda is None or entregador is None or entregador.get_perfil() != "entregador":
+            raise ValueError("Selecione uma venda e um entregador válidos.")
+        if venda.get_situacao() == "pedido entregue":
+            raise ValueError("Essa venda já foi entregue.")
+        venda.set_id_entregador(entregador.get_id())
+        venda.set_situacao("pedido enviado")
+        return VendaDAO().atualizar(venda)
+
+    @staticmethod
+    def venda_listar_entregador(id_entregador):
+        return [v for v in Service.venda_listar()
+                if v.get_id_entregador() == int(id_entregador)]
+
+    @staticmethod
+    def venda_confirmar_entrega(id_venda, id_entregador):
+        venda = VendaDAO().listar_id(int(id_venda))
+        if venda is None or venda.get_id_entregador() != int(id_entregador):
+            raise ValueError("A venda não está atribuída a você.")
+        if venda.get_situacao() != "pedido enviado":
+            raise ValueError("Somente pedidos enviados podem ser confirmados.")
+        venda.set_situacao("pedido entregue")
+        return VendaDAO().atualizar(venda)
 
     @staticmethod
     def comprar_carrinho(id_cliente, carrinho):

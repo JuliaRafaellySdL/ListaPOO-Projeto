@@ -1,10 +1,12 @@
 class Cliente:
-    def __init__(self, id, nome, email, fone, senha):
+    def __init__(self, id, nome, email, fone, senha, perfil="cliente", imagem=""):
         self.set_id(id)
         self.set_nome(nome)
         self.set_email(email)
         self.set_fone(fone)
         self.set_senha(senha)
+        self.set_perfil(perfil)
+        self.set_imagem(imagem)
 
     def __str__(self):
         return f"{self.get_id()} - {self.get_nome()} - {self.get_email()} - {self.get_fone()}"
@@ -44,14 +46,32 @@ class Cliente:
             raise ValueError("A senha deve ser informada")
         self.__senha=senha
 
+    def get_perfil(self):
+        return self.__perfil
+
+    def set_perfil(self, valor):
+        valor = str(valor or "cliente").strip().lower()
+        if valor not in ("admin", "cliente", "entregador"):
+            raise ValueError("Perfil inválido.")
+        self.__perfil = valor
+
+    def get_imagem(self):
+        return self.__imagem
+
+    def set_imagem(self, valor):
+        self.__imagem = str(valor or "").strip()
+
     def to_json(self):
         return {"id": self.get_id(), "nome": self.get_nome(), "email": self.get_email(),
-                "fone": self.get_fone(), "senha": self.get_senha()}
+                "fone": self.get_fone(), "senha": self.get_senha(), "perfil": self.get_perfil(),
+                "imagem": self.get_imagem()}
 
     @staticmethod
     def from_json(dados):
         return Cliente(dados["id"], dados["nome"], dados["email"],
-                       dados.get("fone", ""), dados.get("senha", ""))
+                       dados.get("fone", ""), dados.get("senha", ""),
+                       dados.get("perfil", "admin" if dados.get("email", "").lower() == "admin" else "cliente"),
+                       dados.get("imagem", ""))
 
 
 """ 

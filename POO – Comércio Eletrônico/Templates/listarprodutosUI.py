@@ -13,6 +13,14 @@ class ListarProdutosUI:
             st.info("Sem produtos cadastrados")
             return
 
+        colunas = st.columns(3)
+        for indice, produto in enumerate(produtos):
+            with colunas[indice % 3]:
+                if produto.get_imagem():
+                    st.image(produto.get_imagem(), use_container_width=True)
+                st.subheader(produto.get_descricao())
+                st.write(f"R$ {produto.get_preco():.2f} · Estoque: {produto.get_estoque()}")
+
         st.dataframe(pd.DataFrame([
             {"Produto": p.get_descricao(), "Preço: ":p.get_preco(), "Estoque":p.get_estoque(), "Categoria":categorias.get(p.get_id_categoria(), "-")}
             for p in produtos

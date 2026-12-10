@@ -21,6 +21,7 @@ class ManterProdutoUI:
                     descricao = st.text_input("Descrição")
                     preco = st.number_input("Preço (R$)", min_value=0.0, step=0.01, format="%.2f")
                     estoque = st.number_input("Estoque", min_value=0, step=1)
+                    imagem = st.file_uploader("Imagem do produto", type=["png", "jpg", "jpeg", "webp"], key="produto_imagem_novo")
                     opcoes = {f"{c.get_id()} - {c.get_descricao()}": c.get_id() for c in categorias}
                     id_categoria = opcoes[st.selectbox("Categoria", opcoes)]
                     enviar = st.form_submit_button("Cadastrar")
@@ -29,7 +30,8 @@ class ManterProdutoUI:
                         st.error("Informe a descrição do produto")
                     else:
                         try:
-                            Service.produto_inserir(descricao.strip(), preco, estoque, id_categoria)
+                            caminho = Service.produto_salvar_imagem(imagem) if imagem else ""
+                            Service.produto_inserir(descricao.strip(), preco, estoque, id_categoria, caminho)
                             st.success("Produto cadastrado com sucesso")
                         except ValueError as erro:
                             st.error(str(erro))
@@ -49,11 +51,13 @@ class ManterProdutoUI:
                     descricao = st.text_input("Descrição", value=produto.get_descricao())
                     preco = st.number_input("Preço (R$)", min_value=0.0, value=float(produto.get_preco()), step=0.01, format="%.2f")
                     estoque = st.number_input("Estoque", min_value=0, value=int(produto.get_estoque()), step=1)
+                    imagem = st.file_uploader("Substituir imagem", type=["png", "jpg", "jpeg", "webp"], key=f"produto_imagem_{produto.get_id()}")
                     id_categoria = categoria_opcoes[st.selectbox("Categoria", categoria_opcoes, index=list(categoria_opcoes).index(atual))]
                     enviar = st.form_submit_button("Salvar alterações")
                 if enviar:
                     try:
-                        Service.produto_atualizar(produto.get_id(), descricao.strip(), preco, estoque, id_categoria)
+                        caminho = Service.produto_salvar_imagem(imagem) if imagem else produto.get_imagem()
+                        Service.produto_atualizar(produto.get_id(), descricao.strip(), preco, estoque, id_categoria, caminho)
                         st.success("Produto atualizado")
                     except ValueError as erro:
                         st.error(str(erro))
@@ -79,6 +83,9 @@ class ManterProdutoUI:
         produtos = Service.produto_listar()
         categorias = {c.get_id(): c.get_descricao() for c in Service.categoria_listar()}
         if produtos:
+            for produto in produtos:
+                if produto.get_imagem():
+                    st.image(produto.get_imagem(), width=120, caption=produto.get_descricao())
             linhas = [{"id": p.get_id(), "descrição": p.get_descricao(), "preço": p.get_preco(),
                        "estoque": p.get_estoque(), "categoria": categorias.get(p.get_id_categoria(), f"ID {p.get_id_categoria()}")} for p in produtos]
             st.dataframe(pd.DataFrame(linhas), hide_index=True, use_container_width=True)

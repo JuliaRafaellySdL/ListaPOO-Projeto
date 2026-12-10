@@ -22,6 +22,8 @@ class CarrinhoUI:
         total=0.0
         linhas=[]
         for id_produto, produto, quantidade in itens_validos:
+            if produto.get_imagem():
+                st.image(produto.get_imagem(), width=100, caption=produto.get_descricao())
             subtotal=produto.get_preco()*quantidade
             total=total+subtotal
             linhas.append({"Produto":produto.get_descricao(), "Quantidade": quantidade, "Preço:":produto.get_preco(), "Subtotal:": subtotal})

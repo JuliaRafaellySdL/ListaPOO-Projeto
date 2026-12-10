@@ -20,7 +20,7 @@ class AutenticacaoUI:
                         "id": usuario["id"],
                         "nome": usuario["nome"],
                         "email": usuario["email"],
-                        "perfil":"admin" if usuario["email"].strip().lower()=="admin" else "cliente",
+                        "perfil":usuario["perfil"],
                     }
                     st.session_state.usuario_id = usuario["id"]
                     st.session_state.usuario_nome = usuario["nome"]
@@ -35,12 +35,13 @@ class AutenticacaoUI:
                 nome=st.text_input("Nome")
                 email=st.text_input("E-mail")
                 telefone=st.text_input("Telefone")
+                perfil=st.selectbox("Tipo de conta", ["cliente", "entregador"])
                 senha=st.text_input("Senha", type="password")
                 enviar=st.form_submit_button("Criar conta")
 
             if enviar:
                 try:
-                    Service.cliente_cadastrar(nome,email,telefone,senha)
+                    Service.cliente_cadastrar(nome,email,telefone,senha,perfil)
                     st.success("Conta criada com sucesso")
                 except ValueError as erro:
                     st.error(str(erro))

@@ -10,6 +10,7 @@ class VendasUI:
         st.header("Vendas realizadas" if admin else "Minhas compras")
         vendas=Service.venda_listar() if admin else Service.venda_listar_cliente(idCliente)
         clientes={c.get_id(): c.get_nome() for c in Service.cliente_listar()}
+        entregadores={c.get_id(): c.get_nome() for c in Service.cliente_listar() if c.get_perfil() == "entregador"}
         if not vendas:
             st.info("Nenhuma compra registrada")
             return
@@ -19,6 +20,8 @@ class VendasUI:
             resumo.append({
                 "Venda":venda.get_id(), "Cliente": clientes.get(venda.get_id_cliente(), f"ID {venda.get_id_cliente()}") if admin else None,
                 "Data": venda.get_data(),
+                "Situação": venda.get_situacao(),
+                "Entregador": entregadores.get(venda.get_id_entregador(), "Não atribuído"),
                 "Itens": sum(int(item.get_quantidade()) for item in venda.get_itens()),
                 "Total: ": venda.get_total(),
             })
@@ -34,3 +37,22 @@ class VendasUI:
              "Subtotal (R$)": item.get_preco_unitario() * item.get_quantidade()}
             for item in venda.get_itens()
         ]), hide_index=True, use_container_width=True)
+        produtos = {p.get_id(): p for p in Service.produto_listar()}
+        for item in venda.get_itens():
+            produto = produtos.get(item.get_id_produto())
+            if produto and produto.get_imagem():
+                st.image(produto.get_imagem(), width=140, caption=item.get_descricao())
+        st.write(f"Situação da entrega: **{venda.get_situacao()}**")
+        if admin and venda.get_situacao() != "pedido entregue":
+            if entregadores:
+                nomes = {f"{nome} (ID {id_entregador})": id_entregador for id_entregador, nome in entregadores.items()}
+                selecionado = st.selectbox("Atribuir entregador", nomes)
+                if st.button("Distribuir pedido", key=f"distribuir_{venda.get_id()}"):
+                    try:
+                        Service.venda_distribuir(venda.get_id(), nomes[selecionado])
+                        st.success("Pedido enviado ao entregador.")
+                        st.rerun()
+                    except ValueError as erro:
+                        st.error(str(erro))
+            else:
+                st.info("Cadastre um entregador para distribuir este pedido.")

@@ -1,12 +1,13 @@
 import math
 
 class Produto:
-    def __init__(self, id, descricao, preco, estoque, idCategoria):
+    def __init__(self, id, descricao, preco, estoque, idCategoria, imagem=""):
         self.set_id(id)
         self.set_descricao(descricao)
         self.set_preco(preco)
         self.set_estoque(estoque)
         self.set_id_categoria(idCategoria)
+        self.set_imagem(imagem)
 
     def __str__(self):
         return (f"{self.get_id()} - {self.get_descricao()} - R$ {self.get_preco():.2f} - "
@@ -59,12 +60,18 @@ class Produto:
         if valor < 0: raise ValueError("O id da categoria não pode ser negativo.")
         self.__id_categoria = valor
 
+    def get_imagem(self):
+        return self.__imagem
+
+    def set_imagem(self, valor):
+        self.__imagem = str(valor or "").strip()
+
     def to_json(self):
         return {"id": self.get_id(), "descricao": self.get_descricao(),
                 "preco": self.get_preco(), "estoque": self.get_estoque(),
-                "idCategoria": self.get_id_categoria()}
+                "idCategoria": self.get_id_categoria(), "imagem": self.get_imagem()}
 
     @staticmethod
     def from_json(dados):
         return Produto(dados["id"], dados["descricao"], dados["preco"],
-                       dados["estoque"], dados["idCategoria"])
+                       dados["estoque"], dados["idCategoria"], dados.get("imagem", ""))
