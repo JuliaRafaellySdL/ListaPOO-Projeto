@@ -32,9 +32,12 @@ class ListarProdutosUI:
             return
 
         opcoes = {f"{p.get_descricao()} — R$ {p.get_preco():.2f} (estoque: {p.get_estoque()})": p for p in disponiveis}
+        produto = opcoes[st.selectbox("Produto", opcoes, key="produto_carrinho")]
         with st.form("adicionar_ao_carrinho"):
-            produto = opcoes[st.selectbox("Produto", opcoes)]
-            quantidade = st.number_input("Quantidade", min_value=1, max_value=produto.get_estoque(), value=1, step=1)
+            quantidade = st.number_input(
+                "Quantidade", min_value=1, max_value=produto.get_estoque(), value=1,
+                step=1, key=f"quantidade_{produto.get_id()}"
+            )
             adicionar = st.form_submit_button("Adicionar ao carrinho")
         if adicionar:
             carrinho = st.session_state.setdefault("carrinho", {})
