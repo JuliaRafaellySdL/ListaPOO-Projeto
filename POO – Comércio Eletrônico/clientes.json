@@ -12,7 +12,7 @@
     "id": 2,
     "nome": "Julia Rafaelly Siqueira de Lima",
     "email": "julia.rafaelly@escolar.ifrn.edu.br",
-    "fone": "1234",
+    "fone": "12345678910",
     "senha": "1234",
     "perfil": "cliente",
     "imagem": ""
@@ -21,7 +21,7 @@
     "id": 3,
     "nome": "Rapidin",
     "email": "rapidin@gmail.com",
-    "fone": "1234",
+    "fone": "12345678910",
     "senha": "1234",
     "perfil": "entregador",
     "imagem": "imagens/perfil_20261210021505237404.jpg"
