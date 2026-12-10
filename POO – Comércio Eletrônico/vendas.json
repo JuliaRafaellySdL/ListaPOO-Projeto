@@ -11,6 +11,8 @@
       }
     ],
     "data": "2026-12-04T19:04:00+00:00",
-    "total": 30.0
+    "total": 30.0,
+    "idEntregador": 3,
+    "situacao": "pedido enviado"
   }
 ]

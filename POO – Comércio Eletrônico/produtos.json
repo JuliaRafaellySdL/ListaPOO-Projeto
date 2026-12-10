@@ -2,8 +2,17 @@
   {
     "id": 1,
     "descricao": "Pizza",
-    "preco": 3.75,
+    "preco": 3.0,
     "estoque": 2,
-    "idCategoria": 1
+    "idCategoria": 1,
+    "imagem": "imagens/produto_20261210021302864765.jpg"
+  },
+  {
+    "id": 2,
+    "descricao": "MC Lanche Happy",
+    "preco": 41.6,
+    "estoque": 8,
+    "idCategoria": 1,
+    "imagem": "imagens/produto_20261210021325127462.jpg"
   }
 ]

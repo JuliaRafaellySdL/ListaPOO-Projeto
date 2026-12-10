@@ -4,13 +4,26 @@
     "nome": "admin",
     "email": "admin",
     "fone": "fone",
-    "senha": "1234"
+    "senha": "1234",
+    "perfil": "admin",
+    "imagem": ""
   },
   {
     "id": 2,
     "nome": "Julia Rafaelly Siqueira de Lima",
     "email": "julia.rafaelly@escolar.ifrn.edu.br",
     "fone": "1234",
-    "senha": "1234"
+    "senha": "1234",
+    "perfil": "cliente",
+    "imagem": ""
+  },
+  {
+    "id": 3,
+    "nome": "Rapidin",
+    "email": "rapidin@gmail.com",
+    "fone": "1234",
+    "senha": "1234",
+    "perfil": "entregador",
+    "imagem": "imagens/perfil_20261210021505237404.jpg"
   }
 ]
