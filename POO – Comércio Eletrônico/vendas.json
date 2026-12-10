@@ -1,18 +1,1 @@
-[
-  {
-    "id": 1,
-    "idCliente": 2,
-    "itens": [
-      {
-        "id_produto": 1,
-        "descricao": "Pizza",
-        "quantidade": 2,
-        "preco_unitario": 15.0
-      }
-    ],
-    "data": "2026-12-04T19:04:00+00:00",
-    "total": 30.0,
-    "idEntregador": 3,
-    "situacao": "pedido enviado"
-  }
-]
+[]

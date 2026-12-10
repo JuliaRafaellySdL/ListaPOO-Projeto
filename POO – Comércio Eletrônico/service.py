@@ -65,9 +65,9 @@ class Service:
         admin = next((c for c in Service.cliente_listar()
                       if c.get_email().strip().lower() == "admin"), None)
         if admin is None:
-            return Service.cliente_inserir("admin", "admin", "fone", "1234")
+            return Service.cliente_inserir("admin", "admin", "84988998899", "1234")
         if not admin.get_senha():
-            Service.cliente_atualizar(admin.get_id(), "admin", "admin", "fone", "1234")
+            Service.cliente_atualizar(admin.get_id(), "admin", "admin", "84988998899", "1234")
         return admin
 
     @staticmethod

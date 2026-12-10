@@ -29,11 +29,11 @@ class Cliente:
     def get_fone(self): 
         return self.__fone
     def set_fone(self, valor): 
-        fone=str(valor).strip()
-        digitos="".join(caractere for caractere in fone if caractere.isdigit())
-        if len(digitos) !=11:
-            raise ValueError("O telefone deve ter 11 digitos (contando o DDD)")
-        self.__fone=fone
+        fone = str(valor).strip()
+        digitos = "".join(caractere for caractere in fone if caractere.isdigit())
+        if len(digitos) > 11 or len(digitos) < 11:
+            raise ValueError("O telefone deve ter 11 dígitos (contando o DDD)")
+        self.__fone = fone
 
     def get_email(self):
         return self.__email

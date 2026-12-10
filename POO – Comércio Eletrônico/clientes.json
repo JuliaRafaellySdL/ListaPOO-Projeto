@@ -3,27 +3,9 @@
     "id": 1,
     "nome": "admin",
     "email": "admin",
-    "fone": "fone",
+    "fone": "84988998899",
     "senha": "1234",
     "perfil": "admin",
     "imagem": ""
-  },
-  {
-    "id": 2,
-    "nome": "Julia Rafaelly Siqueira de Lima",
-    "email": "julia.rafaelly@escolar.ifrn.edu.br",
-    "fone": "12345678910",
-    "senha": "1234",
-    "perfil": "cliente",
-    "imagem": "imagens/perfil_20261210022633526108.jpg"
-  },
-  {
-    "id": 3,
-    "nome": "Rapidin",
-    "email": "rapidin@gmail.com",
-    "fone": "12345678910",
-    "senha": "1234",
-    "perfil": "entregador",
-    "imagem": "imagens/perfil_20261210021505237404.jpg"
   }
 ]
