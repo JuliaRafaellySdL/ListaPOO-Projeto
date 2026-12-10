@@ -25,7 +25,7 @@ class EntregasUI:
             st.write(f"{item.get_quantidade()} × {item.get_descricao()} — R$ {item.get_preco_unitario():.2f}")
             produto = Service.produto_listar_id(item.get_id_produto())
             if produto and produto.get_imagem():
-                st.image(produto.get_imagem(), width=140)
+                st.image(Service.imagem_local(produto.get_imagem()), width=140)
         if venda.get_situacao() == "pedido enviado":
             if st.button("Confirmar entrega", type="primary"):
                 try:
@@ -55,9 +55,16 @@ class EntregasUI:
         entregadores = [c for c in Service.cliente_listar() if c.get_perfil() == "entregador"]
         with listar:
             if entregadores:
-                st.dataframe(pd.DataFrame([{"ID": c.get_id(), "Nome": c.get_nome(),
-                                            "E-mail": c.get_email(), "Telefone": c.get_fone()}
-                                           for c in entregadores]), hide_index=True, use_container_width=True)
+                for entregador in entregadores:
+                    foto, dados = st.columns([1, 4])
+                    with foto:
+                        if entregador.get_imagem():
+                            st.image(Service.imagem_local(entregador.get_imagem()), width=90)
+                        else:
+                            st.caption("Sem foto")
+                    with dados:
+                        st.write(f"**{entregador.get_nome()}**")
+                        st.write(f"ID: {entregador.get_id()} · E-mail: {entregador.get_email()} · Telefone: {entregador.get_fone()}")
             else:
                 st.info("Nenhum entregador cadastrado.")
         opcoes = {f"{c.get_id()} — {c.get_nome()}": c for c in entregadores}

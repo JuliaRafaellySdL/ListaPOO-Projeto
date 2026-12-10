@@ -112,6 +112,13 @@ class Service:
         return str(Path("imagens") / nome)
 
     @staticmethod
+    def imagem_local(caminho):
+        caminho = Path(caminho)
+        if not caminho.is_absolute():
+            caminho = Path(__file__).resolve().parent / caminho
+        return str(caminho)
+
+    @staticmethod
     def cliente_excluir(id, carrinho=None):
         if any(v.get_id_entregador() == int(id) for v in Service.venda_listar()):
             raise ValueError("Não é possível excluir um entregador com pedidos atribuídos.")

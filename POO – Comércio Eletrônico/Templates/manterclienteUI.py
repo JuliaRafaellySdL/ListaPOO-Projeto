@@ -31,7 +31,7 @@ class ManterClienteUI:
             ManterClienteUI._listar()
 
         with op_atualizar:
-            clientes = Service.cliente_listar()
+            clientes = [c for c in Service.cliente_listar() if c.get_perfil() != "entregador"]
             if clientes:
                 opcoes = {f"{c.get_id()} - {c.get_nome()}": c for c in clientes}
                 chave = st.selectbox("Cliente", opcoes, key="cliente_atualizar_id")
@@ -52,7 +52,7 @@ class ManterClienteUI:
                 st.info("Nenhum cliente cadastrado.")
 
         with op_excluir:
-            clientes = Service.cliente_listar()
+            clientes = [c for c in Service.cliente_listar() if c.get_perfil() != "entregador"]
             if clientes:
                 opcoes = {f"{c.get_id()} - {c.get_nome()}": c for c in clientes}
                 chave = st.selectbox("Cliente", opcoes, key="cliente_excluir_id")
@@ -68,7 +68,7 @@ class ManterClienteUI:
 
     @staticmethod
     def _listar():
-        clientes = Service.cliente_listar()
+        clientes = [c for c in Service.cliente_listar() if c.get_perfil() != "entregador"]
         if clientes:
             for cliente in clientes:
                 foto, dados = st.columns([1, 4])
@@ -78,7 +78,7 @@ class ManterClienteUI:
                     else:
                         st.caption("Sem foto")
                 with dados:
-                    st.write(f"**{cliente.get_nome()}** · {cliente.get_perfil().capitalize()}")
+                    st.write(f"**{cliente.get_nome()}**")
                     st.write(f"ID: {cliente.get_id()} · E-mail: {cliente.get_email()} · Telefone: {cliente.get_fone()}")
         else:
             st.info("Nenhum cliente cadastrado.")
