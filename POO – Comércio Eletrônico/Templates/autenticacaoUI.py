@@ -4,7 +4,7 @@ from service import Service
 class AutenticacaoUI:
     @staticmethod
     def main():
-        st.subheader("Acesse sua conta ou abara uma conta.")
+        st.subheader("Acesse sua conta ou abra uma conta.")
         entrar, cadastrar = st.tabs(["Entrar", "Abrir conta"])
 
         with entrar:
