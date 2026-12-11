@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "id": 1,
+    "descricao": "Dipirona",
+    "preco": 5.0,
+    "estoque": 2,
+    "idCategoria": 2,
+    "imagem": "imagens/produto_20261211003658766137.jpg"
+  },
+  {
+    "id": 2,
+    "descricao": "Pizza",
+    "preco": 35.0,
+    "estoque": 5,
+    "idCategoria": 1,
+    "imagem": "imagens/produto_20261211003732474752.jpg"
+  },
+  {
+    "id": 3,
+    "descricao": "MC Lanche Happy",
+    "preco": 20.0,
+    "estoque": 5,
+    "idCategoria": 1,
+    "imagem": "imagens/produto_20261211003754580278.jpg"
+  }
+]

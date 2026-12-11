@@ -7,5 +7,41 @@
     "senha": "1234",
     "perfil": "admin",
     "imagem": ""
+  },
+  {
+    "id": 2,
+    "nome": "Julia Rafaelly Siqueira de Lima",
+    "email": "julia.rafaelly@escolar.ifrn.edu.br",
+    "fone": "84123232323",
+    "senha": "1234",
+    "perfil": "cliente",
+    "imagem": "imagens/perfil_20261211004030296270.jpg"
+  },
+  {
+    "id": 3,
+    "nome": "Madeline Cordeiro",
+    "email": "madeline@gmail.com",
+    "fone": "84987878787",
+    "senha": "1234",
+    "perfil": "cliente",
+    "imagem": "imagens/perfil_20261211004155393756.jpg"
+  },
+  {
+    "id": 4,
+    "nome": "Rapidin",
+    "email": "rapidin@gmail.com",
+    "fone": "84923232323",
+    "senha": "1234",
+    "perfil": "entregador",
+    "imagem": "imagens/perfil_20261211003827262969.jpg"
+  },
+  {
+    "id": 5,
+    "nome": "Ligeirin",
+    "email": "ligeirin@gmail.com",
+    "fone": "84967676767",
+    "senha": "1234",
+    "perfil": "entregador",
+    "imagem": "imagens/perfil_20261211003930704269.jpg"
   }
 ]

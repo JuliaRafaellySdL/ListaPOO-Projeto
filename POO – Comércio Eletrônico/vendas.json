@@ -1,1 +1,46 @@
-[]
+[
+  {
+    "id": 1,
+    "idCliente": 2,
+    "itens": [
+      {
+        "id_produto": 1,
+        "descricao": "Dipirona",
+        "quantidade": 2,
+        "preco_unitario": 5.0
+      },
+      {
+        "id_produto": 2,
+        "descricao": "Pizza",
+        "quantidade": 1,
+        "preco_unitario": 35.0
+      }
+    ],
+    "data": "2026-12-11T00:40:16+00:00",
+    "total": 45.0,
+    "idEntregador": 5,
+    "situacao": "pedido enviado"
+  },
+  {
+    "id": 2,
+    "idCliente": 3,
+    "itens": [
+      {
+        "id_produto": 1,
+        "descricao": "Dipirona",
+        "quantidade": 5,
+        "preco_unitario": 5.0
+      },
+      {
+        "id_produto": 3,
+        "descricao": "MC Lanche Happy",
+        "quantidade": 2,
+        "preco_unitario": 20.0
+      }
+    ],
+    "data": "2026-12-11T00:41:07+00:00",
+    "total": 65.0,
+    "idEntregador": 4,
+    "situacao": "pedido entregue"
+  }
+]
